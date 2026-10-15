@@ -1,0 +1,22 @@
+[package]
+name = "lunacade-editor"
+version = "0.3.0"
+edition = "2024"
+description = "The lunacade editor, as the page in the book runs it."
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+publish = false
+workspace = "../../../crates/lunacade"
+
+# the rlib is for the tests, which call the exports natively
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+lunacade = { path = "../../../crates/lunacade" }
+# the analysis alone, without the stdio server
+lsp = { package = "mimas-lsp", path = "../../../crates/lsp", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# the same version examples/bevy locks, since deploy.yml installs one wasm-bindgen cli for all of them
+wasm-bindgen = "=0.2.128"

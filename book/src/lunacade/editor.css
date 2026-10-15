@@ -1,0 +1,253 @@
+/* The code editor: the file tree on the left, the CodeMirror view and the list of problems on
+   the right. The editor's own colors are set in editor.js, and the token colors come from the
+   book's highlight css. */
+
+.mb-host {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.mb-editor {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* the files */
+
+.mb-side {
+    display: flex;
+    flex: 0 0 11rem;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--surface);
+}
+
+.mb-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--surface);
+}
+
+.mb-actions button,
+.mb-namebar button {
+    flex: none;
+    padding: 2px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.mb-fileactions {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+}
+
+.mb-namebar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-bottom: 1px solid var(--surface);
+    font-size: 12px;
+}
+
+.mb-namebar input {
+    flex: 1 1 100%;
+    min-width: 0;
+    padding: 2px 8px;
+    font: 12px var(--mono);
+}
+
+.mb-namenote {
+    flex: 1 1 100%;
+    color: var(--orange);
+}
+
+.mb-tree {
+    flex: 1 1 0;
+    overflow: auto;
+    padding: 4px 0;
+    font: 13px var(--mono);
+}
+
+.mb-folder > summary {
+    padding: 2px 8px;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.mb-folder > summary:hover {
+    color: var(--text);
+}
+
+.mb-folder > :not(summary) {
+    margin-left: 12px;
+}
+
+.mb-file {
+    display: block;
+    width: 100%;
+    padding: 2px 8px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mb-file:hover {
+    color: var(--text);
+}
+
+.mb-file[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.mb-file.has-error::after,
+.mb-folder.has-error > summary::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: #f7768e;
+    vertical-align: middle;
+}
+
+/* the text */
+
+.mb-main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.mb-body {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.mb-body .cm-editor {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.mb-body .cm-editor.cm-focused {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* the problems */
+
+.mb-problems {
+    flex: none;
+    max-height: 10.5rem;
+    overflow: auto;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 13px;
+}
+
+.mb-problems ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mb-problem {
+    display: block;
+    width: 100%;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: inset 0 -1px 0 var(--ground);
+    text-align: left;
+}
+
+.mb-problem:hover {
+    background: rgb(255 255 255 / 0.06);
+}
+
+.mb-where {
+    margin-right: 8px;
+    color: var(--warm);
+    font: 12px var(--mono);
+}
+
+.mb-problem[data-kind="fault"] .mb-where {
+    color: var(--orange);
+}
+
+.mb-note {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.mb-more {
+    margin: 0;
+    padding: 4px 12px;
+    color: var(--muted);
+}
+
+/* what the analysis adds: the uses of the name under the caret, the type a `let` got, and the
+   hover */
+
+.mb-ref {
+    background: rgb(255 255 255 / 0.1);
+    border-radius: 2px;
+}
+
+.mb-hint {
+    margin-left: 2px;
+    color: var(--slate);
+    font-size: 11px;
+}
+
+.mb-tip {
+    max-width: 60ch;
+    padding: 6px 10px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.mb-tip p {
+    margin: 6px 0;
+}
+
+.mb-tip pre {
+    margin: 0;
+    font: 12px/1.45 var(--mono);
+    white-space: pre-wrap;
+}
+
+.mb-tip hr {
+    margin: 6px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+
+.mb-tip code {
+    padding: 0;
+    background: none;
+}

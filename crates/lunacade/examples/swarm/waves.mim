@@ -1,0 +1,109 @@
+module waves;
+
+use std::math::{TAU, Vec2};
+
+use enemies::{Bat, EnemyKind, Lich};
+use horde::Horde;
+use player::Player;
+
+// a minute of play, in frames
+const MINUTE = 3600;
+
+// an elite shows up every this many kills, and a lich every ten minutes, each tougher than the
+// one before. nothing ends the run but dying
+pub const ELITE_EVERY = 300;
+pub const LICH_EVERY = 10 * MINUTE;
+
+// most enemies that are out at once
+pub const CROWD = 3000;
+const INITIAL = 18;
+const PER_MINUTE = 42;
+const SURGE = 4;
+const MOST_SPAWN = 12; // spread catch-up work across frames instead of spawning a whole wave
+
+// how many enemies the swarm tries to keep alive, and which kinds it draws them from
+pub struct Waves {
+    // what it draws kinds from, with the common ones listed more than once
+    mix: [EnemyKind],
+    elites: [EnemyKind],
+    sent: int,
+}
+
+impl Waves {
+    pub fn new() -> Self {
+        let elites = for kind in EnemyKind::*::new() {
+            if kind.elite() collect kind;
+        };
+        Self { mix = Waves::mix_at(0), elites, sent = 0 }
+    }
+
+    // `t` is the frames since the run began. `stress` keeps the crowd at its limit
+    pub fn update(self, horde: Horde, p: Player, t: int, stress: bool) {
+        let minute = t ~/ MINUTE;
+        if t % MINUTE == 0 && !stress {
+            self.mix = Waves::mix_at(minute);
+        }
+        let tough = 1.0 + 0.1 * minute.to_float();
+        if !stress && horde.kills >= (self.sent + 1) * ELITE_EVERY {
+            self.sent += 1;
+            Waves::spawn(horde, p, self.elites.choose()!, tough);
+        }
+        if !stress && t % LICH_EVERY == 0 {
+            horde.boss = Waves::spawn(horde, p, Lich::new(), (t ~/ LICH_EVERY).to_float());
+        }
+        let want = if stress {
+            CROWD
+        } else {
+            (INITIAL + PER_MINUTE * minute + SURGE * minute * minute).min(CROWD)
+        };
+        // a few at a time, and quicker the more it is behind
+        let behind = want - horde.len();
+        if behind > 0 && (stress || t % 2 == 0) {
+            // Each twenty missing enemies adds one spawn, capped at six per update.
+            for _ in (1 + behind ~/ 20).min(MOST_SPAWN) {
+                Waves::spawn(horde, p, self.mix.choose()!, tough);
+            }
+        }
+        // a pack of bats all at once, now and then
+        if minute >= 1 && t % (MINUTE ~/ 2) == MINUTE ~/ 4 && !stress {
+            for _ in 8 + minute * 3 {
+                Waves::spawn(horde, p, Bat::new(), 1.0);
+            }
+        }
+    }
+
+    // fills the screen and beyond with every kind of enemy, for the stress start
+    pub fn crowd(self, horde: Horde, p: Player) {
+        self.mix = Waves::mix_at(6);
+        for _ in CROWD {
+            let a = float::random(TAU);
+            let r = 30.0 + float::random(220.0);
+            let kind = self.mix.choose()!;
+            horde.spawn(kind, p.pos.add(Vec2::from_angle(a).scale(r)), 1.0);
+        }
+    }
+
+    // on a ring just outside the screen
+    fn spawn(horde: Horde, p: Player, kind: EnemyKind, tough: float) -> enemies::Enemy {
+        let a = float::random(TAU);
+        let r = 165.0 + float::random(25.0);
+        horde.spawn(kind, p.pos.add(Vec2::from_angle(a).scale(r)), tough)
+    }
+
+    // new kinds join in as the minutes go by
+    pub fn mix_at(minute: int) -> [EnemyKind] {
+        let mix: [EnemyKind] = [];
+        for kind in EnemyKind::*::new() {
+            let count = 0;
+            for (from, share) in kind.VOTES {
+                if minute >= from {
+                    count = share;
+                }
+            }
+            for _ in count {
+                mix.push(kind);
+            }
+        }
+        mix
+    }
+}

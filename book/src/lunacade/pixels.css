@@ -1,0 +1,22 @@
+/* The cart uses the same canvas host as the game. Only its frame and file notice live in CSS. */
+.px {
+    padding: 16px;
+}
+
+.px .frame {
+    width: 100%;
+}
+
+.px-notice {
+    margin: 12px 0;
+    padding: 6px 10px;
+    border: 1px solid var(--warm);
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.px-hint {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}

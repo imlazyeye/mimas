@@ -1,0 +1,65 @@
+[package]
+name = "lunacade"
+version = "0.3.0"
+edition = "2024"
+description = "A fantasy console for mimas, which plays small games written in mimas in a window or on a web page."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/imlazyeye/mimas"
+homepage = "https://mim.as/introduction/lunacade.html"
+rust-version = "1.95"
+readme = "README.md"
+documentation = "https://docs.rs/lunacade"
+keywords = ["gamedev", "fantasy-console", "scripting", "mimas", "wasm"]
+categories = ["game-engines", "game-development", "wasm"]
+
+[dependencies]
+mimas = { path = "../mimas", version = "0.3.0", default-features = false, features = ["export-api"] }
+host = { package = "mimas-api", path = "../api", version = "0.3.0" }
+solve = { package = "mimas-solve", path = "../solve", version = "0.3.0" }
+parse = { package = "mimas-parse", path = "../parse", version = "0.3.0" }
+shared = { package = "mimas-shared", path = "../shared", version = "0.3.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+glam = { version = "0.32", default-features = false, features = ["std"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+softbuffer = "0.4"
+winit = "0.30"
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+# std's rand wants an entropy source, and the web has to be told where it is
+getrandom = { version = "0.4", features = ["wasm_js"] }
+wasm-bindgen = "0.2.128"
+
+[dev-dependencies]
+rand = "0.10"
+
+# lunacade is its own workspace, outside the root one, for its profiles. the book's editor
+# (tools/book/lunacade) builds in it too.
+[workspace]
+resolver = "3"
+members = ["../../tools/book/lunacade"]
+
+# the mimas crates are path dependencies outside this workspace, so `package."*"` optimizes them
+# in tests and dev runs too
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# since the console is for the web, being small is a priority
+[profile.release]
+opt-level = "z"
+strip = true
+codegen-units = 1
+lto = "fat"
+
+# but the vm should still be fast
+[profile.release.package.mimas-vm]
+opt-level = 3
+
+# a game on its own has no download to keep small
+[profile.native]
+inherits = "release"
+opt-level = 3
